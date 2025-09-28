@@ -1,0 +1,23 @@
+name: CI - Build and Test
+
+on:
+  push:
+    branches: [ "main" ] # Rodar sempre que houver um push na branch main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest # Rodar em uma máquina virtual Linux
+
+    steps:
+    - name: Checkout repository
+      uses: actions/checkout@v3
+
+    #Opcional, mas recomendado: Rodar um linter ou testes unitários
+    - name: Run linter (Flake8 for Python)
+      run: |
+        pip install flake8
+        flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics
+
+    #Construir a imagem Docker para garantir que o Dockerfile é válido
+    - name: Build the Docker image
+      run: docker build . --file Dockerfile --tag meu-site-devops:${{ github.sha }}
